@@ -38,7 +38,7 @@ namespace ColetorA41.Services
             _httpClient.BaseAddress = new Uri(_config["BASE_URL"] ?? string.Empty);
             _httpClient.DefaultRequestHeaders.Add("x-totvs-server-alias", _config["ALIAS_APPSERVER"]);
             _httpClient.DefaultRequestHeaders.Add("CompanyId", _config["EMPRESA_PADRAO"]);
-            _httpClient.Timeout = Timeout.InfiniteTimeSpan;
+            _httpClient.Timeout = TimeSpan.FromSeconds(30);
         }
 
         protected async Task<T?> GetAsync<T>(string endpoint, NameValueCollection parameters = null)
@@ -62,15 +62,37 @@ namespace ColetorA41.Services
 
             try
             {
-                var response = await _httpClient.GetAsync(endpoint + stringParam.ToString());
+                // CORREÇÃO: Adicionar timeout específico para esta requisição
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(25));
+                
+                var response = await _httpClient.GetAsync(endpoint + stringParam.ToString(), cts.Token);
+                
+                if (!response.IsSuccessStatusCode)
+                {
+                    Debug.WriteLine($"HTTP Error: {response.StatusCode} - {response.ReasonPhrase}");
+                    throw new Exception($"Erro HTTP: {response.StatusCode} - {response.ReasonPhrase}");
+                }
+                
                 var responseStream = await response.Content.ReadAsStringAsync();
+                
+                if (string.IsNullOrEmpty(responseStream))
+                {
+                    Debug.WriteLine("Resposta vazia da API");
+                    return default;
+                }
+                
                 var data = JsonConvert.DeserializeObject<T>(responseStream);
                 return data;
             }
+            catch (OperationCanceledException)
+            {
+                Debug.WriteLine("Timeout na requisição HTTP");
+                throw new Exception("Timeout: A requisição demorou muito para responder.");
+            }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Impossível obter dados: {ex.Message}");
-                throw new Exception(ex.Message);
+                Debug.WriteLine($"Erro na requisição HTTP: {ex.Message}");
+                throw new Exception($"Erro na comunicação com o servidor: {ex.Message}");
             }
         }
 
