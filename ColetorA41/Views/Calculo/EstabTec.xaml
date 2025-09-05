@@ -60,7 +60,6 @@
                        Radius="1"
                        Opacity="0.8" />
                 </Border.Shadow>
-
             </Border>
 
         </VerticalStackLayout>
@@ -95,9 +94,14 @@
                     ItemsSource="{Binding listaTecnico}" 
                     SelectedItem="{Binding TecnicoSelecionado}"
                     SelectionMode="Single"
-                    RemainingItemsThreshold="4"
+                                
+                    RemainingItemsThreshold="2"
+                                
                     ItemsUpdatingScrollMode="KeepItemsInView"
+                                
+                                
                     RemainingItemsThresholdReachedCommand="{Binding CarregarTecnicosEstabelecimentoCommand}"
+                                
                     EmptyView="Técnicos do Estabelecimento"
                     VerticalScrollBarVisibility="Always">
                     <CollectionView.ItemTemplate>

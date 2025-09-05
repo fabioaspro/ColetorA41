@@ -24,6 +24,8 @@ public partial class EstabTec : ContentPage
         {
             Debug.WriteLine("EstabTec: Iniciando carregamento de estabelecimentos");
             
+
+
             // Verificar se o ViewModel está inicializado
             if (_vm == null)
             {
@@ -37,6 +39,7 @@ public partial class EstabTec : ContentPage
                 Debug.WriteLine("EstabTec: listaEstab é null!");
                 return;
             }
+
 
             // Limpar lista antes de carregar
             _vm.listaEstab.Clear();
@@ -64,7 +67,7 @@ public partial class EstabTec : ContentPage
 
     protected override bool OnBackButtonPressed()
     {
-        var mensa = new Mensagem("info", "Navega��o", "Utilize a navega��o inclu�da no c�lculo");
+        var mensa = new Mensagem("info", "Navegação", "Utilize a navegação incluída no cálculo");
         Shell.Current.CurrentPage.ShowPopup(mensa);
         return true;
     }
